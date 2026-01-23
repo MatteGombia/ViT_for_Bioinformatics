@@ -314,6 +314,14 @@ warmup_steps = total_steps * warmup_fraction
 criterion = nn.CrossEntropyLoss()
 optimizer = optim.AdamW(vit.parameters(), lr=learning_rate, betas=(0.9, 0.95), weight_decay=weight_decay)
 
+#scheduler = torch.optim.lr_scheduler.OneCycleLR(
+#    optimizer, 
+#    max_lr=learning_rate,
+#    epochs=num_epochs, 
+#    steps_per_epoch=len(trainloader),
+#    pct_start=warmup_fraction
+#)
+
 train_accuracies = []
 test_accuracies = []
 train_losses = []
@@ -325,7 +333,7 @@ for epoch in range(num_epochs):
     vit.train()
     print(f"Train epoch: {epoch}")
     for inputs, labels in tqdm(trainloader):
-        """TODO:
+        """
         1. Set inputs and labels to be on device
         2. zero out our gradients
         3. pass our inputs through the ViT
@@ -343,6 +351,8 @@ for epoch in range(num_epochs):
         loss = criterion(outputs, labels.long())
         loss.backward()
         optimizer.step()
+
+        #scheduler.step()
 
         train_loss += loss.item() * inputs.shape[0]
         train_acc += torch.sum((torch.argmax(outputs, dim=1) == labels)).item()
@@ -383,7 +393,7 @@ print('Finished Training')
 #PLOTTING TRAINING CURVES
 x = range(30)
 plt.plot(x, train_losses, label='Train Loss')
-plt.plot(x[0:-1], test_losses[0:-1], label='Test Loss')
+plt.plot(x, test_losses, label='Test Loss')
 plt.legend()
 plt.show()
 
@@ -391,11 +401,11 @@ fig, axs = plt.subplots(2, 2)
 axs[0, 0].plot(x, train_losses,  ls="--", marker=".", ms=5.0)
 axs[0, 0].set_title('Train Phase')
 axs[0, 0].set(ylabel='Loss')
-axs[0, 1].plot(x[0:-1], test_losses[0:-1], 'tab:orange',  ls="--", marker=".", ms=5.0)
+axs[0, 1].plot(x, test_losses, 'tab:orange',  ls="--", marker=".", ms=5.0)
 axs[0, 1].set_title('Test Phase')
 axs[1, 0].plot(x, train_accuracies, 'tab:green',  ls="--", marker=".", ms=5.0)
 axs[1, 0].set(xlabel='Epoch', ylabel='Accuracy')
-axs[1, 1].plot(x[0:-1], test_accuracies[0:-1], 'tab:red',  ls="--", marker=".", ms=5.0)
+axs[1, 1].plot(x, test_accuracies, 'tab:red',  ls="--", marker=".", ms=5.0)
 axs[1, 1].set(xlabel='Epoch')
 
 # Hide x labels and tick labels for top plots and y ticks for right plots.
